@@ -1,0 +1,26 @@
+name: Deploy old version
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download old commit from old repo
+        run: |
+          mkdir -p out
+          curl -L -sS https://github.com/robotlouay/38/archive/753f2a8da3b169282d35298bda3e8e67424dee1a.tar.gz | tar -xz --strip-components=1 -C out
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - id: deployment
+        uses: actions/deploy-pages@v4
